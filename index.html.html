@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A birthday surprise</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#2b1b5a;--bg2:#6a2f7a;--ink:#fff4fa;--gold:#ffd56b;--rose:#ff8fb1;--card:#ffffff1f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{-webkit-text-size-adjust:100%}
+body{height:100vh;height:100dvh}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg1) 70%);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;text-align:center;overflow:hidden}
+h1,h2,.hand{font-family:"Caveat","Segoe Script",cursive;font-weight:700;margin:0}
+.step{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:20px 20px 52px;gap:12px;z-index:2;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.step>:first-child{margin-top:auto}.step>:last-child{margin-bottom:auto}
+.step.on{display:flex;animation:in .6s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(40px,12vw,62px);line-height:1;color:var(--gold)}
+h2{font-size:clamp(32px,9vw,44px);color:var(--gold)}
+.q{font-size:clamp(16px,4.6vw,18px);opacity:.85;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{border:0;border-radius:14px;padding:13px 30px;min-height:50px;min-width:96px;font-weight:800;font-size:17px;background:var(--rose);color:#3a1030;box-shadow:0 8px 20px #0004}
+.btn.ghost{background:#ffffff22;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.row{display:flex;gap:16px;margin-top:8px;position:relative;height:60px;width:240px;justify-content:center;align-items:flex-start}
+.no{background:#ffffff26;color:var(--ink);transition:transform .25s ease}
+.jig{animation:jig .45s ease}
+@keyframes jig{0%,100%{rotate:0deg}15%{rotate:-14deg}35%{rotate:12deg}55%{rotate:-9deg}75%{rotate:6deg}}
+.big{font-size:clamp(56px,16vw,84px);animation:bob 2.4s ease-in-out infinite alternate}
+.env{background:none;border:0;padding:0;width:min(280px,74vw,60vh);width:min(280px,74vw,60dvh);animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-10px) rotate(-2deg)}}
+.cake{background:none;border:0;padding:0;width:min(280px,72vw,46vh);width:min(280px,72vw,46dvh)}
+.flame{transform-origin:150px 60px;animation:fl 1s ease-in-out infinite alternate}
+@keyframes fl{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.88,1.1) rotate(3deg)}}
+.out .flame{display:none}
+.card{background:var(--card);backdrop-filter:blur(8px);border-radius:28px;padding:24px 22px;max-width:430px;border:1px solid #ffffff30;width:100%;text-align:left}
+.card p{margin:0 0 12px;font-size:clamp(16px,4.4vw,17.5px);line-height:1.65}
+.card .dear{font-family:"Caveat",cursive;font-size:32px;color:var(--gold);margin-bottom:6px}
+.card img{width:140px;height:140px;object-fit:cover;border-radius:50%;border:4px solid var(--gold);margin:0 auto 14px;display:block}
+.card video{width:100%;max-height:50vh;background:#000;border-radius:18px;margin:0 auto 14px;display:block}
+.sig{font-family:"Caveat",cursive;font-size:32px;color:var(--gold);text-align:right}
+.dots{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4}
+.dots i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.3}.dots i.on{background:var(--gold);opacity:1}
+.tw{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:tw2 3s ease-in-out infinite alternate;z-index:0}
+@keyframes tw2{to{opacity:.1}}
+@media (max-height:520px){.big{display:none}.step{gap:8px}h1{font-size:clamp(32px,8vw,48px)}}
+@media (max-width:360px){.btn{padding:12px 22px}.row{width:210px}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.jig,.env,.big,.flame,.tw{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="step on" id="s0">
+  <div class="big">🎂</div>
+  <h1>Happy Birthday,<br><span class="nm"></span></h1>
+  <p class="q" id="intro"></p>
+  <p class="q" id="qtext"></p>
+  <div class="row"><button class="btn" id="yes">Yes</button><button class="btn no" id="no">No</button></div>
+</section>
+
+<section class="step" id="s2">
+  <h2>Make a wish, <span class="nm"></span></h2>
+  <button class="cake" id="cake" aria-label="Blow out the candle">
+    <svg viewBox="0 0 300 250" aria-hidden="true">
+      <ellipse cx="150" cy="226" rx="120" ry="12" fill="#000" opacity=".25"/>
+      <rect x="42" y="140" width="216" height="84" rx="26" fill="#ff8fb1"/>
+      <rect x="62" y="96" width="176" height="60" rx="22" fill="#ffe3a3"/>
+      <path d="M62 120c12 16 24 16 36 0s24 16 36 0 24 16 36 0 24 16 36 0 24 16 30 0v-10c0-12-8-14-14-14H76c-8 0-14 6-14 14z" fill="#fff"/>
+      <circle cx="88" cy="200" r="7" fill="#8fe3cf"/><circle cx="150" cy="208" r="7" fill="#9fd3ff"/><circle cx="212" cy="200" r="7" fill="#ffd56b"/>
+      <rect x="143" y="62" width="14" height="38" rx="7" fill="#9fd3ff"/>
+      <g class="flame"><path d="M150 24c14 16 14 26 0 34-14-8-14-18 0-34z" fill="#ffb13d"/><path d="M150 36c7 8 7 14 0 19-7-5-7-11 0-19z" fill="#fff2a8"/></g>
+    </svg>
+  </button>
+  <p class="q" id="chint"></p>
+</section>
+
+<section class="step" id="s3">
+  <h2 id="etitle"></h2>
+  <button class="env" id="env" aria-label="Open the envelope">
+    <svg viewBox="0 0 280 190" aria-hidden="true">
+      <rect x="10" y="30" width="260" height="150" rx="14" fill="#ffe3ee"/>
+      <path d="M10 44l130 80 130-80" fill="none" stroke="#e58ab0" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M10 170l95-75M270 170l-95-75" stroke="#e58ab0" stroke-width="3" fill="none"/>
+      <path d="M10 44q0-14 14-14h232q14 0 14 14l-130 82z" fill="#ffc2d6"/>
+      <circle cx="140" cy="112" r="20" fill="#d6336c"/><path d="M140 124c-10-8-12-14-7-18 4-3 7 0 7 3 0-3 3-6 7-3 5 4 3 10-7 18z" fill="#fff"/>
+    </svg>
+  </button>
+  <p class="q">Tap the envelope to open it</p>
+</section>
+
+<section class="step" id="s4">
+  <div class="card">
+    <img id="photo" alt="" hidden>
+    <video id="vid" controls playsinline hidden></video>
+    <div class="dear" id="dear"></div>
+    <div id="msg"></div>
+    <div class="sig" id="sig"></div>
+  </div>
+  <button class="btn" id="party">Party time 🎉</button>
+  <button class="btn ghost" id="again">Watch again</button>
+</section>
+
+<div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+<canvas id="cv"></canvas>
+
+<script>
+/* =====================================================
+   EDIT ONLY THIS BLOCK TO CUSTOMIZE YOUR BIRTHDAY PAGE
+   ===================================================== */
+const CONFIG = {
+  name: "Madam Ji 🤗❤️",                 // used if the link has no #name at the end
+  intro: "I made something small for your big day.",
+  question: "Are you ready for your surprise?",   // text above the Yes / No buttons
+  candleHint: "Tap the candle to blow it out",
+  envelopeTitle: "One last thing…",
+  dear: "Dear Shudhi Ji,",
+  message: [                         // heartfelt note, one item per paragraph
+    "Happy Birthday Beta Ji! 🎂. You are the person who makes ordinary days feel lighter, and hard days feel possible.😉",
+    "Thank you for the laughs, the honest talks, and for always showing up.😊 ",
+    "I am sorry for what happend in the past 🙏 🙇, I know I hurt you and I regret it. But I promise it would never happen ever again.💫🙌",
+    "May this year bring you good health, big wins, and plenty of reasons to smile. may you get back all the love, care and kindness you give to everyone else. You deserve every good thing.",
+    "Happy Birthday again. I’m so grateful to have you ❤️. And yes Party pending hai🥳🎉 "
+  ],
+  signature: "Aapka gulam 🙏",
+  photo: "",                         // optional, e.g. "photo.jpg" (upload next to index.html)
+  video: ""                          // optional, e.g. "video.mp4"
+};
+/* ===================== END OF CONFIG ===================== */
+let nm=CONFIG.name;
+try{const h=decodeURIComponent(location.hash.slice(1)).replace(/-/g," ").trim();if(h)nm=h}catch(e){}
+const COLS=["#ff8fb1","#8fe3cf","#b9a6ff","#ffd56b","#9fd3ff"];
+const $=id=>document.getElementById(id);
+document.title="Happy Birthday, "+nm;
+document.querySelectorAll(".nm").forEach(e=>e.textContent=nm);
+$("intro").textContent=CONFIG.intro;$("qtext").textContent=CONFIG.question;$("chint").textContent=CONFIG.candleHint;
+$("etitle").textContent=CONFIG.envelopeTitle;
+$("dear").textContent=CONFIG.dear.replace("friend",nm!==CONFIG.name?nm:"friend");
+CONFIG.message.forEach(t=>{const p=document.createElement("p");p.textContent=t;$("msg").appendChild(p)});
+$("sig").textContent=CONFIG.signature;
+if(CONFIG.photo){const i=$("photo");i.src=CONFIG.photo;i.hidden=false}
+if(CONFIG.video){const v=$("vid");v.src=CONFIG.video;v.hidden=false}
+for(let i=0;i<40;i++){const t=document.createElement("div");t.className="tw";t.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:-${Math.random()*3}s`;document.body.appendChild(t)}
+
+const steps=[...document.querySelectorAll(".step")],dots=[...$("dots").children];
+function go(n){steps.forEach((s,i)=>s.classList.toggle("on",i===n));dots.forEach((d,i)=>d.classList.toggle("on",i===n));
+  const v=$("vid");if(n!==3&&v)v.pause()}
+let dodge=0;const no=$("no");
+function run(e){e.preventDefault();dodge++;
+  no.classList.remove("jig");void no.offsetWidth;no.classList.add("jig");
+  if(dodge>=4){no.textContent="Yes!";no.style.transform="";no.onclick=()=>go(1);return}
+  const mx=Math.max(30,Math.min(110,innerWidth/2-80));no.style.transform=`translate(${(Math.random()*2*mx-mx)|0}px,${(Math.random()*80-40)|0}px)`}
+no.addEventListener("pointerenter",e=>{if(dodge<4&&e.pointerType==="mouse")run(e)});
+no.addEventListener("click",e=>{if(dodge<4)run(e)});
+$("yes").onclick=()=>go(1);
+
+$("cake").onclick=()=>{const c=$("cake");if(c.classList.contains("out"))return;c.classList.add("out");
+  const w=innerWidth/2,h=innerHeight*.35;burst(w,h,120);setTimeout(()=>burst(w,h,100),500);setTimeout(()=>go(2),2200)};
+$("env").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,70);setTimeout(()=>go(3),600)};
+$("party").onclick=()=>{for(let i=0;i<5;i++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.3,60),i*250)};
+$("again").onclick=()=>{$("cake").classList.remove("out");dodge=0;no.textContent="No";no.onclick=null;no.style.transform="";go(0)};
+
+const cv=$("cv"),ctx=cv.getContext("2d");let ps=[],raf=0;const d=devicePixelRatio||1;
+function size(){cv.width=innerWidth*d;cv.height=innerHeight*d}size();addEventListener("resize",size);
+function burst(x,y,n){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(3+Math.random()*8)*d;
+    ps.push({x:x*d,y:y*d,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5*d,w:(5+Math.random()*6)*d,c:COLS[i%5],r:Math.random()*6,vr:Math.random()*.3-.15,l:0})}
+  if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){ctx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l<220&&p.y<cv.height+40);
+  for(const p of ps){p.l++;p.vy+=.26*d;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);ctx.restore()}
+  raf=ps.length?requestAnimationFrame(tick):0}
+</script>
+</body>
+</html>
