@@ -150,7 +150,7 @@ const CONFIG = {
   envelopeTitle: "Click to open 💌",
   envelopeHint: "",                  // optional small line under the envelope (leave empty to hide)
   celebrateTitle: "Meet me soon for more surprises 🥺",
-  celebrateText: "Warning: may contain cake, chaos and zero refunds 💖",
+  celebrateText: "Warning: may contain cake, chaos and and unlimited smiles😊💕",
   dear: "Dear Shudhi Ji,",
   message: [                         // heartfelt note, one item per paragraph
     "Happy Birthday Beta Ji! 🎂. You are the person who makes ordinary days feel lighter, and hard days feel possible.😉",
@@ -158,11 +158,11 @@ const CONFIG = {
     "I am sorry for what happend in the past 🙏 🙇, I know I hurt you and I regret it. But I promise it would never happen ever again.💫🙌",
     "May this year bring you good health, big wins, and plenty of reasons to smile. may you get back all the love, care and kindness you give to everyone else. You deserve every good thing.",
     "Happy Birthday again. I’m so grateful to have you ❤️. And yes Party pending hai🥳🎉 ",
-    "Love you bahut saara 💖"
+    "Love you bahut saara 💖💝"
   ],
   signature: "Aapka gulam 🙏",
-  sounds: true,                      // sound effects: wrong-button buzz, cheer on Yes, candle puff + applause (false = silent)
-  voice: true,                       // says "Yeah!" when she taps Yes (false = no voice; needs phone speech support)
+  sounds: true,                      // sound effects: button feedback, cheerful Yes sound, candle puff + applause (false = silent)
+  voice: true,                       // plays the cheerful Yay voice on Yes (false = harp chime only)
   music: true,                       // Happy Birthday tune after the candle + party music (false = no music)
   photo: "Snapchat-72314416.jpg",                         // optional, e.g. "photo.jpg" (upload next to index.html)
   video: "VID_20261130000301.mp4"                          // optional, e.g. "video.mp4"
@@ -190,7 +190,7 @@ function rain(list,n,up){if(matchMedia("(prefers-reduced-motion:reduce)").matche
   for(let i=0;i<n;i++){const e=document.createElement("span");e.className="fall"+(up?" rise":"");e.textContent=list[i%list.length];
     e.style.cssText=`left:${Math.random()*94}%;font-size:${18+Math.random()*22}px;animation-duration:${6+Math.random()*6}s;animation-delay:${Math.random()*3}s`;
     e.onanimationend=()=>e.remove();document.body.appendChild(e)}}
-let AC=null,tune=[],NB=null;
+let AC=null,tune=[],NB=null;const YES_HARP_URL="https://cdn.pixabay.com/audio/2026/06/04/audio_b49cc002a1.mp3";const YES_YAY_URL="https://cdn.pixabay.com/audio/2023/02/28/audio_6e96793acc.mp3";const yesHarpAudio=new Audio(YES_HARP_URL),yesYayAudio=new Audio(YES_YAY_URL);yesHarpAudio.preload="auto";yesYayAudio.preload="auto";let yesTimer=0;
 function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
 function stopTune(){tune.forEach(o=>{try{o.stop()}catch(e){}});tune=[]}
 function tone(f,t0,dur,type,vol,f2,bag){const a=ac();if(!a)return;
@@ -209,12 +209,12 @@ function sndError(){if(!CONFIG.sounds)return;const a=ac();if(!a)return;const t=a
 function sndPop(){if(!CONFIG.sounds)return;const a=ac();if(!a)return;const t=a.currentTime;
   tone(500,t,.14,"sine",.25,1500);tone(1500,t+.12,.12,"sine",.12)}
 function clap(t0,n,span,vol){for(let i=0;i<n;i++)noise(t0+Math.random()*span,.03+Math.random()*.03,vol*(.5+Math.random()*.5),"bandpass",1200+Math.random()*2800,null)}
-function say(txt,pitch,rate){if(!CONFIG.sounds||!CONFIG.voice||!window.speechSynthesis)return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.pitch=pitch;u.rate=rate;u.volume=1;speechSynthesis.speak(u)}catch(e){}}
-function sndYes(){if(!CONFIG.sounds)return;const a=ac();if(!a)return;const t=a.currentTime;
-  [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,t+i*.07,.3,"triangle",.18));
-  tone(380,t+.05,.3,"triangle",.16,900);tone(520,t+.35,.4,"triangle",.16,1200);
-  clap(t+.1,40,.9,.16);say("Yeaaah!",1.5,.85)}
+function sndYes(){if(!CONFIG.sounds)return;
+  clearTimeout(yesTimer);
+  [yesHarpAudio,yesYayAudio].forEach(a=>{a.pause();a.currentTime=0});
+  yesHarpAudio.volume=.7;yesYayAudio.volume=.82;
+  yesHarpAudio.play().catch(()=>{});
+  if(CONFIG.voice)yesTimer=setTimeout(()=>yesYayAudio.play().catch(()=>{}),140)}
 function sndBlow(){if(!CONFIG.sounds)return;const a=ac();if(!a)return;const t=a.currentTime;
   noise(t,.45,.4,"bandpass",900,500);
   [1046.5,1318.5,1568,2093].forEach((f,i)=>tone(f,t+.5+i*.09,.4,"sine",.14));
